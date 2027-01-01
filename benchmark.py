@@ -115,7 +115,9 @@ def build():
                     writer.writerow([goal, seed, k, m["path"], m["valid"], m["steps"], m["cost"]])
     template = (ROOT / "explorer.html").read_text(encoding="utf-8-sig")
     payload = json.dumps([GRAPH, data], separators=(",", ":"))
-    (ROOT / "index.html").write_text(template.replace("/*DATA*/", payload), encoding="utf-8")
+    (ROOT / "history.html").write_text(template.replace("/*DATA*/", payload), encoding="utf-8")
+    from comparison import build as build_comparison
+    build_comparison()
 
 
 if __name__ == "__main__":

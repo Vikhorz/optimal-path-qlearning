@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Route Lab · Algorithm comparison</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162b40;--muted:#51667b;--line:#dae3e9;--teal:#007c70;--original:#ba4b17;--ref:#6246c4}
+body{margin:0;background:#f1f5f8;color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{max-width:1340px;margin:auto;padding:0 4vw}
+.row,nav,.brand,.controls,.tools,.between{display:flex;align-items:center;gap:12px}
+.between,nav{justify-content:space-between}
+nav{min-height:66px;flex-wrap:wrap;padding:12px 0}
+.brand{font-size:21px;font-weight:750;letter-spacing:-.7px;gap:9px}
+nav a,a{color:#244862;font-weight:600;text-underline-offset:4px}
+nav a{text-decoration:none;font-size:14px}
+nav a:hover{text-decoration:underline}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,3vw,38px);line-height:1.2;letter-spacing:-1.3px}
+h2{font-size:18px;letter-spacing:-.4px}
+.intro{margin:25px 0 18px}
+.intro p{margin-top:5px;color:var(--muted)}
+button,select{font:inherit;font-weight:600;background:white;color:var(--ink);cursor:pointer;border:1px solid #cdd9e2;border-radius:9px;padding:9px 14px}
+button:hover,select:hover{border-color:#7393a5;background:#f3f8fc}
+:focus-visible{outline:3px solid #178cdd;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 9px #21395b05}
+.controls{padding:14px 20px;gap:22px;flex-wrap:wrap;margin-bottom:18px}
+label,.label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px}
+.controls .row{align-items:end;gap:8px}
+.controls select{min-width:83px}
+#swap{font-size:20px;padding:5px 12px}
+.group{background:#edf2f6;border-radius:10px;padding:4px;display:flex}
+.group button{background:transparent;border:0;font-size:14px;padding:8px 14px;color:var(--muted)}
+.group [aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #18365423}
+#next{color:var(--teal)}
+.end{margin-left:auto}
+main{display:grid;grid-template-columns:minmax(0,1.63fr) minmax(355px,1fr);gap:18px}
+.map{overflow:hidden;display:flex;flex-direction:column}
+.top,.tools{padding:15px 20px}
+.small{font-size:13px;color:var(--muted)}
+#stage{flex:1;display:grid;align-items:center;background:radial-gradient(#dce5ec .85px,transparent 1px) 0 0/16px 16px,#f8fafc;border-block:1px solid var(--line)}
+#network{display:block;width:100%;max-height:480px;user-select:none}
+[hidden]{display:none!important}
+#lot{width:100%;display:block;aspect-ratio:1.52;touch-action:pinch-zoom;cursor:grab}
+#lot:active{cursor:grabbing}
+#scene{background:radial-gradient(ellipse at center,#e9f6f0,#c9e2d7);position:relative}
+#camera{position:absolute;right:10px;bottom:9px;display:flex;gap:4px}
+#camera button{font-size:15px;padding:4px 10px}
+#hint{font-size:12px;color:#244a43;position:absolute;bottom:12px;left:12px;pointer-events:none}
+@media(max-width:640px){#hint{display:none}#camera{position:static;justify-content:center;padding-bottom:6px}}
+.node{cursor:pointer}
+.node:hover circle{stroke:#008a82;stroke-width:3px}
+.node text{pointer-events:none;font-weight:700;font-size:15px;text-anchor:middle}
+.tools{gap:10px}
+#play{background:#173249;color:white;min-width:100px;border-color:#173249}
+input{min-width:40px;width:100%;flex:1;accent-color:var(--teal);cursor:pointer}
+#progress{font-variant-numeric:tabular-nums;white-space:nowrap}
+aside{padding:18px}
+#show{padding:5px 10px;font-size:13px}
+.cards{display:grid;gap:10px;margin-top:14px}
+.card{display:block;text-align:left;padding:12px 14px;width:100%;border-radius:12px;position:relative;font-weight:400}
+.card[aria-pressed=true]{border-color:var(--tone);box-shadow:inset 0 0 0 1px var(--tone)}
+.card strong{display:flex;gap:8px;align-items:center}
+.swatch{width:23px;border-top:4px solid var(--tone)}
+.badge{background:#e4f6f0;color:#066655;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
+.warn{background:#fff0df;color:#95400c}
+.path{display:block;margin:8px 0;font:600 15px/1.5 Consolas,monospace;color:var(--tone);word-spacing:-2px}
+.stats{display:flex;gap:16px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.stats b{color:var(--ink)}
+#insight{margin-top:14px;font-size:14px;line-height:1.5}
+details{margin:18px 0 32px;padding:15px 20px}
+summary{cursor:pointer;font-weight:650}
+details p{max-width:95ch;color:var(--muted);margin-top:12px}
+@media(max-width:1020px){main{grid-template-columns:1fr}.end{margin:0}.controls{gap:15px}.wrap{padding:0 3vw}}
+@media(max-width:580px){nav .row{gap:10px}nav a{font-size:12px}.intro{margin:18px 0}.intro p{font-size:14px}.controls{padding:12px;gap:10px}.tools,.top,aside{padding:12px}.top{flex-wrap:wrap;gap:4px}.group button{padding:8px 10px}.card{padding:11px}.tools button{padding:8px}#play{min-width:78px}.node text{font-size:19px}.stats{gap:9px}.small{font-size:12px}.intro .end{display:none}}
+@media(min-width:1021px) and (max-height:970px){
+ nav{min-height:52px;padding:8px 0}.intro{margin:13px 0}.intro h1{font-size:30px}
+ .controls{padding:10px 16px;margin-bottom:12px}.top,.tools{padding:9px 16px}
+ #lot,#network{max-height:calc(100vh - 375px);min-height:350px}
+ #scene{align-self:stretch;display:grid;align-items:center}
+ aside{padding:14px}.card{padding:10px 12px}.path{margin:5px 0}
+}
+@media(min-width:1021px) and (max-height:810px){
+ .intro p{display:none}.intro{margin:9px 0}
+ #lot,#network{max-height:calc(100vh - 332px)}
+ .cards{gap:7px;margin-top:8px}#insight{margin-top:10px}
+}
+</style>
+<header><div class="wrap"><nav>
+<div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#007c70"/><path d="M8 23 L16 11 L25 19" stroke="white" stroke-width="2.5" fill="none"/><g fill="white"><circle cx="8" cy="23" r="3"/><circle cx="16" cy="11" r="3"/><circle cx="25" cy="19" r="3"/></g></svg>Route Lab</div>
+<div class="row"><a href="history.html">Historical results ↗</a><a href="https://doi.org/10.26682/csjuod.2023.26.2.45">2023 paper ↗</a></div>
+</nav></div></header>
+<div class="wrap">
+<div class="intro"><div class="between"><h1>Compare routes</h1><button id="share" hidden>Copy link</button></div><p>Explore how three algorithms navigate the same 27-node parking network.</p></div>
+<div class="controls panel">
+<div class="row"><div><label for="start">Start</label><select id="start"></select></div><button id="swap" aria-label="Swap start and destination" title="Swap nodes">⇄</button><div><label for="goal">Destination</label><select id="goal"></select></div></div>
+<div><span class="label">Optimize for</span><div class="group"><button id="hops">Fewest hops</button><button id="cost">Lowest cost</button></div></div>
+<div class="row"><div><label for="seed">Original seed</label><select id="seed"></select></div><button id="next">Next seed ↻</button></div>
+<button id="save" class="end">Export CSV ↓</button>
+</div>
+<main>
+<section class="panel map">
+<div class="between top"><h2 id="title"></h2><div class="group"><button id="parking">3D lot</button><button id="diagram">Network</button></div></div>
+<div id="stage"><div id="scene"><canvas id="lot" aria-label="Parking model. Drag to rotate, select a numbered bay or aisle to set the destination."></canvas>
+<span id="hint">Drag to orbit · Select a destination</span>
+<div id="camera"><button id="left" aria-label="Rotate left">↶</button><button id="right" aria-label="Rotate right">↷</button><button id="home">Reset view</button></div></div>
+<svg hidden id="network" viewBox="0 0 720 430" aria-label="Directed parking network"></svg></div>
+<p id="lotNote" class="small" style="padding:5px 14px 0">Intermediate bays are aisle waypoints. Scores follow the graph.</p>
+<div class="tools"><button id="play">▶ Play</button><button id="back" aria-label="Previous hop">‹</button><input type="range" aria-label="Hop" id="slider" min="0"><button id="forward" aria-label="Next hop">›</button><span id="progress" class="small"></span></div>
+</section>
+<aside class="panel"><div class="between"><h2>Route comparison</h2><button id="show">Show all</button></div>
+<div id="cards" class="cards"></div><p id="insight" aria-live="polite"></p></aside>
+</main>
+<details class="panel"><summary>How to read this comparison</summary>
+<p>The 3D model follows the original parking_blueprint_4.jpg layout, rotated so entry is on the left. Nodes 1–7 represent drive aisles D1–D7 and nodes 8–27 represent bays. Parked cars illustrate the blueprint and do not block moves. Cars use the cross aisles to get around dividers. Intermediate bays are represented by aisle waypoints. Hops and cost measure graph edges, not animated distance. Playback illustrates the algorithm, not collision-free driving instructions.</p>
+<p>Select a route card to isolate it. Play advances one hop at a time. The controls compare route execution, not computation time. A dashed orange route can stop early when no unvisited neighbor remains. The recorded hops and cost on a miss cover only the partial walk.</p>
+<p><b>Original Double Q</b> samples equally valued moves from the saved 2023 Spyder tables, excludes visited nodes and stops after five hops. Seeds 0–99 are new evaluation draws. The displayed chance of reaching the goal comes from enumerating every possible tie choice, independently of the selected seed.</p>
+<p><b>Improved Double Q</b> uses the goal-conditioned Python solver trained offline with seed 42 for each destination and objective. <b>Dijkstra</b> minimizes unit edge lengths for hops or workbook weights for cost. Different routes can tie. All results are precomputed for instant offline exploration.</p>
+<p>All methods use positive directed moves from reward-27x27.xlsx. Costs come from adj-matrix.xlsx. Three reverse edges found only in the weighted workbook are excluded for every method (24→19, 25→20, 26→21). Arrows mark direction on the selected routes. The schematic is not to scale.</p>
+</details></div>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const coords=[null,[54,215],[203,90],[203,340],[360,215],[517,90],[517,340],[666,215],
+[81,62],[166,169],[166,215],[166,261],[81,368],
+[283,40],[250,172],[250,215],[250,258],[283,390],
+[437,40],[470,172],[470,215],[470,258],[437,390],
+[639,62],[554,169],[554,215],[554,261],[639,368]];
+const names=['Original Double Q','Improved Double Q','Dijkstra'];
+const colors=['#ba4b17','#007c70','#6246c4'];
+let objective='hops', focusIndex=-1, timer=null, rows=[], step=0, limit=0;
+for(const id of ['start','goal','seed']){
+ const options=id==='seed'?Array.from({length:100},(_,i)=>i):Object.keys(data.cost);
+ for(const n of options)el(id).add(new Option(n,n));
+}
+el('goal').value=25;
+function inputs(){return [+el('start').value,+el('goal').value,+el('seed').value]}
+const online=location.protocol==='https:'||location.protocol==='http:';
+let lotMode=true;
+if(online){
+ const params=new URLSearchParams(location.search);
+ lotMode=params.get('view')!=='network';
+ for(const id of ['start','goal','seed']){
+  if([...el(id).options].some(o=>o.value===params.get(id)))el(id).value=params.get(id);
+ }
+ if(params.get('objective')==='cost')objective='cost';
+ el('share').hidden=false;
+ el('share').onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(location.href);
+   el('share').textContent='Copied ✓';
+   setTimeout(()=>el('share').textContent='Copy link',1800);
+  }catch{window.prompt('Copy this route link',location.href)}
+ };
+}
+function compare(){
+ const [s,g,seed]=inputs(), model=data.models[objective];
+ if(online){
+  const url=new URL(location.href);
+  for(const [key,value] of Object.entries({start:s,goal:g,seed,objective,view:lotMode?'lot':'network'}))url.searchParams.set(key,value);
+  history.replaceState(null,'',url);
+  el('share').textContent='Copy link';
+ }
+ const walk=data.walks[s][seed], end=walk.indexOf(g);
+ const paths=[end<0?walk:walk.slice(0,end+1),model.learned[s][g],model.reference[s][g]];
+ rows=paths.map((path,i)=>({
+  name:names[i],path,hops:path.length-1,
+  cost:path.slice(1).reduce((sum,v,j)=>sum+data.cost[path[j]][v],0),reached:path.at(-1)===g
+ }));
+ for(const row of rows)row.plan=drivePlan(row);
+ const optimum=rows[2][objective];
+ el('title').textContent='Node '+s+' → '+g;
+ for(const mode of ['hops','cost'])el(mode).setAttribute('aria-pressed',mode===objective);
+ el('cards').replaceChildren();
+ rows.forEach((r,i)=>{
+  const btn=document.createElement('button');
+  btn.className='card';btn.style.setProperty('--tone',colors[i]);
+  const optimal=r.reached&&r[objective]===optimum;
+  const status=optimal?'Optimal':r.reached?'Reached':'Missed goal';
+  const note=[(r.reached?'':'Partial · ')+'Seed '+seed,model.sweeps[g]+' training sweeps',objective==='cost'?'Weighted edges':'Unit edges'][i];
+  btn.innerHTML='<span class="between"><strong><span class="swatch" style="border-top-style:'+['dashed','solid','dotted'][i]+'"></span>'+r.name+'</strong><span class="badge '+(optimal?'':'warn')+'">'+status+'</span></span>'+
+   '<span class="path">'+r.path.join(' → ')+'</span><span class="stats"><span>Hops <b>'+r.hops+'</b></span><span>Cost <b>'+r.cost+'</b></span><span>'+note+'</span></span>';
+  btn.onclick=()=>isolate(focusIndex===i?-1:i);
+  el('cards').append(btn);
+ });
+ const chance=100*data.hit[s][g];
+ const match=rows[1].path.join()===rows[2].path.join();
+ el('insight').textContent='Original chance of reaching node '+g+' within five hops: '+Number(chance.toFixed(2))+'%. '+
+ (match?'Improved Double Q and Dijkstra follow the same route.':'Improved Double Q and Dijkstra tie on '+(objective==='cost'?'cost':'hops')+' via different routes.');
+ isolate(focusIndex);
+}
+function isolate(index){
+ pause();focusIndex=index;
+ [...el('cards').children].forEach((btn,i)=>btn.setAttribute('aria-pressed',index===i));
+ el('show').disabled=index===-1;
+ limit=Math.max(...rows.map((r,i)=>index===-1||index===i?r.hops:0));
+ el('slider').max=limit;
+ draw(limit)
+}
+function draw(n){
+ step=n;
+ const [s,g]=inputs();
+ el('slider').value=n;
+ el('progress').textContent='Hop '+n+' / '+limit;
+ el('play').disabled=!limit;el('back').disabled=!step;el('forward').disabled=step===limit;
+ let svg='';
+ for(const u in data.cost)for(const v in data.cost[u]){
+  if(+u>+v && data.cost[v][u])continue;
+  svg+='<path d="M'+coords[u]+' L'+coords[v]+'" stroke="#c7d4de" stroke-width="1.8"/>';
+ }
+ const edges=new Map(),active=new Set(),heads=[];
+ rows.forEach((r,i)=>{
+  if(focusIndex!==-1&&focusIndex!==i)return;
+  const part=r.path.slice(0,n+1);
+  heads.push([part.at(-1),i]);
+  part.forEach((v,j)=>{
+   active.add(v);
+   if(!j)return;
+   const u=part[j-1],key=[Math.min(u,v),Math.max(u,v)].join('-');
+   if(!edges.has(key))edges.set(key,[]);
+   edges.get(key).push({u,v,i});
+  });
+ });
+ for(const group of edges.values())group.forEach(({u,v,i},k)=>{
+  const [x,y]=coords[u],[a,b]=coords[v],len=Math.hypot(a-x,b-y);
+  const angle=Math.atan2(b-y,a-x)*180/Math.PI;
+  const offset=(k-(group.length-1)/2)*7*(u<v?1:-1);
+  svg+='<g transform="translate('+x+' '+y+') rotate('+angle+') translate(0 '+offset+')">'+
+  '<path d="M16 0 H'+(len-24)+'" stroke="'+colors[i]+'" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="'+['9 7','none','1 7'][i]+'"/>'+
+  '<path d="M'+(len-19)+' 0 l-10 -5 v10 Z" fill="'+colors[i]+'"/></g>';
+ });
+ coords.forEach((pos,i)=>{
+  if(!i)return;
+  const marked=i===s||i===g, fill=i===s?'#162b40':i===g?'#ffcf64':'white';
+  svg+='<g class="node" data-node="'+i+'" transform="translate('+pos+')"><title>Node '+i+(i===s?' · Start':'')+(i===g?' · Destination':'')+'</title>';
+  if(marked)svg+='<circle r="22" fill="none" stroke="'+(i===s?'#162b40':'#e6a62e')+'" stroke-width="2"/>';
+  svg+='<circle r="17" fill="'+fill+'" stroke="'+(marked?'none':active.has(i)?'#526f85':'#c6d3dd')+'" stroke-width="1.6"/><text y="5" fill="'+(i===s?'white':'#19354d')+'">'+i+'</text></g>';
+ });
+ if(n<limit)for(const [v,i] of heads){
+  const [x,y]=coords[v];
+  svg+='<circle pointer-events="none" cx="'+(x+(i-1)*12)+'" cy="'+(y-19)+'" r="6" fill="'+colors[i]+'" stroke="white" stroke-width="2"/>';
+ }
+ el('network').innerHTML=svg;
+ if(lotMode)paintLot(step);
+}
+function hopDuration(){
+ if(!lotMode)return 1000;
+ const longest=Math.max(...rows.map((r,i)=>focusIndex===-1||focusIndex===i?r.plan[step]?.total||0:0));
+ return Math.max(750,90*longest);
+}
+function pause(){cancelAnimationFrame(timer);timer=null;el('play').textContent='▶ Play'}
+el('play').onclick=()=>{
+ if(timer)return pause();
+ if(step===limit)draw(0);
+ el('play').textContent='Ⅱ Pause';
+ let startTime=performance.now()-(lotMode?Math.max(0,frame-step)*hopDuration():0);
+ function tick(now){
+  const fraction=Math.min(1,Math.max(0,now-startTime)/hopDuration());
+  if(fraction>=1){
+   draw(step+1);startTime=now;
+   if(step===limit)return pause();
+  }else if(lotMode)paintLot(step+fraction);
+  timer=requestAnimationFrame(tick);
+ }
+ timer=requestAnimationFrame(tick);
+};
+el('back').onclick=()=>{pause();draw(step-1)};
+el('forward').onclick=()=>{pause();draw(step+1)};
+el('slider').oninput=e=>{pause();draw(+e.target.value)};
+el('show').onclick=()=>isolate(-1);
+el('network').onclick=e=>{
+ const target=e.target.closest('[data-node]');
+ if(target){el('goal').value=target.dataset.node;compare()}
+};
+for(const id of ['start','goal','seed'])el(id).onchange=compare;
+for(const mode of ['hops','cost'])el(mode).onclick=()=>{objective=mode;compare()};
+el('swap').onclick=()=>{const [s,g]=inputs();el('start').value=g;el('goal').value=s;compare()};
+el('next').onclick=()=>{el('seed').value=(+el('seed').value+1)%100;compare()};
+el('save').onclick=()=>{
+ const [s,g,seed]=inputs();
+ const csv=['start,goal,objective,algorithm,evaluation_seed,training_seed,reached,hops,cost,path',
+ ...rows.map((r,i)=>[s,g,objective,r.name,i===0?seed:'',i===1?42:'',r.reached,r.hops,r.cost,r.path.join(' -> ')].join(','))].join('\r\n');
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ link.download='routes-'+s+'-'+g+'-'+objective+'-'+seed+'.csv';link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+};
+/*PARKING*/
+setView(lotMode);
+</script></html>

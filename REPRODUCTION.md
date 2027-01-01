@@ -1,6 +1,10 @@
 # Reproducing the parking network experiments
 
-[Open the offline explorer](index.html) in a browser. Choose a destination, then Benchmark, Archive, Paper or Replay where available. Select a row to highlight its path. The display uses precomputed trials. The schematic shows connectivity, with direction given by the route sequence. Keep trials.csv beside index.html for downloads.
+[Open Route Lab](index.html) in a browser. Choose a start, destination, objective and original evaluation seed. Click a card to isolate one route, then use Play or the slider to inspect each hop. Select Show all to restore the overlay. Export CSV saves the current comparison, including partial walks. On a hosted site, Copy link shares the selected nodes, objective and seed.
+
+The comparison uses the original saved Double Q tables, the [improved Double Q solver](DOUBLE_Q.md) and Dijkstra. All three use the same positive directed reward edges. Costs come from the adjacency workbook, excluding the three reverse edges missing from the reward graph. Cost mode therefore uses a slightly different graph from the standalone cost benchmark. Original seeds 0–99 control evaluation draws only. The improved policies use training seed 42. The exact five-hop success probability comes from enumerating possible walks.
+
+[Historical results](history.html) retains Benchmark, Archive, Paper and Replay views. Keep trials.csv alongside history.html for downloads.
 
 ## What could be verified
 
@@ -46,4 +50,14 @@ python -m venv .venv
 .\.venv\Scripts\python -m unittest -v
 ```
 
-Skip the slower legacy command to reuse legacy.json. Edit explorer.html for presentation changes and regenerate index.html with benchmark.py. The CSV has 2,600 rows across five methods.
+Skip the slower legacy command to reuse legacy.json. Edit compare.html for the comparison or explorer.html for historical results. Run benchmark.py to regenerate index.html, history.html and trials.csv (2,600 historical benchmark rows). Run comparison.py for just the comparison page.
+
+## Parking model
+
+The 3D lot uses the layout of results/parking_blueprint_4.jpg, rotated with the entrance on the left. D1–D7 correspond to nodes 1–7. Select a bay or aisle to set the destination, drag to orbit, or switch to Network for the directed graph. Only the start and destination bays are cleared. Intermediate bay nodes are shown as aisle waypoints. Cars go around parking islands through a cross aisle. A longer detour can take more playback time within a single graph hop. Graph costs do not measure this visual distance. The model does not simulate vehicle dynamics or collisions between algorithms.
+
+The build embeds aisles.js and parking.js in index.html. Regenerate with comparison.py after changing the model. The browser uses a projected 3D scene with no external dependencies. Share links preserve the selected view.
+
+## Static hosting
+
+Commit both generated pages and trials.csv with the source changes. Import the repository root into Vercel and deploy the branch containing these files. The included vercel.json selects Other, skips installation and runs `node build-site.mjs`. This copies only the two generated pages and the historical CSV to dist/. No hosted Python service or credentials are required. Regenerate the pages locally after changes to the algorithms, inputs or templates before committing.
