@@ -1,0 +1,50 @@
+{
+  "seed": 42,
+  "checkpoints": {
+    "100000": {
+      "total": 68649.84999990779,
+      "tables_match": true
+    },
+    "200000": {
+      "total": 137430.7999997945,
+      "tables_match": true
+    },
+    "300000": {
+      "total": 206042.65000063527,
+      "tables_match": true
+    },
+    "400000": {
+      "total": 274797.9500014778,
+      "tables_match": true
+    },
+    "500000": {
+      "total": 343340.4500023177,
+      "tables_match": true
+    },
+    "700000": {
+      "total": 480662.9500040005,
+      "tables_match": true
+    },
+    "1000000": {
+      "total": 686959.2499965614,
+      "tables_match": true
+    },
+    "2000000": {
+      "total": 1374323.199962869,
+      "tables_match": true
+    },
+    "3200000": {
+      "total": 2198007.3999472125,
+      "tables_match": true
+    }
+  },
+  "goal": 7,
+  "original_path": [
+    1,
+    12,
+    17,
+    3,
+    4,
+    2
+  ]
+}
